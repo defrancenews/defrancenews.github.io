@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0c1b38">
 <meta name="description" content="DeFrance : l'actualité franco-allemande en français et en allemand, un agenda des grands rendez-vous et une IA pour comprendre la coopération franco-allemande et européenne.">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="DeFrance">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -257,7 +257,7 @@ const tag=a=>{const [c,t]=R[a.r];return `<span class="tag" style="background:${c
 const MAXD=30;
 const pub=a=>a.d?new Date(a.d):new Date(Date.now()-a.h*36e5);
 const ageH=a=>Math.max(0,Math.round((Date.now()-pub(a))/36e5));
-const when=a=>{const p=pub(a),h=ageH(a),loc=L==="fr"?"fr-FR":"de-DE",dt=p.toLocaleDateString(loc,{day:"numeric",month:"short"}),hr=p.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"});return h<24?`${dt}, ${hr} · ${UI[L].ago(h)}`:h<24*7?`${dt} · ${UI[L].ago(h)}`:p.toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"})};
+const when=a=>{const p=pub(a),h=ageH(a),loc=L==="fr"?"fr-FR":"de-DE",dt=p.toLocaleDateString(loc,{day:"numeric",month:"short"}),hr=p.toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit"});if(a.d&&a.d.endsWith("T12:00:00"))return p.toLocaleDateString(loc,{day:"numeric",month:"long"});return h<24?`${dt}, ${hr} · ${UI[L].ago(h)}`:h<24*7?`${dt} · ${UI[L].ago(h)}`:p.toLocaleDateString(loc,{day:"numeric",month:"long",year:"numeric"})};
 const time=a=>`${when(a)} · ${Math.max(1,Math.round((a[L].w+a[L].c).split(" ").length/180))+1} ${UI[L].min}`;
 function list(){let x=A.filter(a=>(cat==="all"||a.r===cat)&&(view==="fav"?F.includes(a.id):ageH(a)<=MAXD*24)).sort((a,b)=>pub(b)-pub(a));if(q){const s=q.toLowerCase();x=x.filter(a=>(a.fr.t+a.fr.w+a.de.t+a.de.w+a.src).toLowerCase().includes(s))}return x}
 function chips(){const cs=["all",...new Set(A.filter(a=>ageH(a)<=MAXD*24).map(a=>a.r))];$("#chips").innerHTML=cs.map(c=>`<button class="chip${c===cat?" on":""}" data-c="${esc(c)}">${c==="all"?UI[L].all:`<b style="background:${R[c][0]}"></b>${esc(rub(c))}`}</button>`).join("")}
@@ -276,17 +276,17 @@ function render(){
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
  $("#chips").style.display=view==="feed"||view==="fav"?"flex":"none";chips();
  const m=$("#main");
- if(view==="set"){m.innerHTML=`<div class="pad"><div class="set"><div><span>${u.notif}<small>${u.notifT}</small></span><button class="sw${N?" on":""}" id="sw" aria-label="${u.notif}" aria-pressed="${N}"></button></div><div><span>${u.lg}<small>${u.lgT}</small></span><strong>${L.toUpperCase()}</strong></div><div><span>${u.ab}<small>${u.abT}</small></span></div></div><p class="demo">${u.demo}</p></div>`;return}
+ if(view==="set"){m.innerHTML=`<div class="pad"><div class="set"><div><span>${u.notif}<small>${u.notifT}</small></span><button class="sw${N?" on":""}" id="sw" aria-label="${u.notif}" aria-pressed="${N}"></button></div><div><span>${u.lg}<small>${u.lgT}</small></span><strong>${L.toUpperCase()}</strong></div><div><span>${u.ab}<small>${u.abT}</small></span></div></div>${u.demo?`<p class="demo">${u.demo}</p>`:""}</div>`;return}
  if(view==="ag"){m.innerHTML=`<div class="pad">${agendaHTML()}</div>`;return}
  if(view==="ia"){m.innerHTML=`<div class="pad"><div class="seg"><button data-ia="quiz" class="${iaTab==="quiz"?"on":""}">${u.quiz}</button><button data-ia="chat" class="${iaTab==="chat"?"on":""}">${u.chat}</button></div>${iaTab==="quiz"?`<h2 class="ia-head">${u.qh}</h2><p class="ia-sub">${u.qs}</p>${quizHTML()}`:`<h2 class="ia-head">${u.ch}</h2><p class="ia-sub">${u.cs}</p>${chatHTML()}`}</div>`;
   const ms=$("#msgs");if(ms)m.scrollTop=m.scrollHeight;return}
  const x=list();
  if(!x.length){m.innerHTML=`<div class="empty"><strong>${view==="fav"?u.favE:u.none}</strong>${view==="fav"?u.favT:u.noneT}</div>`;return}
  const [h,...rest]=view==="feed"&&!q?x:[null,...x];
- m.innerHTML=(h?`<button class="hero" data-id="${h.id}">${art(h,"h")}<div class="ov">${tag(h)}<h2>${esc(h[L].t)}</h2><p class="alt">${esc(h[O()].t)}</p><div class="meta">${esc(h.src)} · ${time(h)}</div></div></button>`:"")+`<div class="pad"><p class="demo">${u.demo}</p>${h?`<div class="meta" style="font-weight:700;margin-bottom:2px">${u.latest}</div>`:""}${rest.map(a=>`<button class="item" data-id="${a.id}"><div>${tag(a)}<h3>${esc(a[L].t)}</h3><p class="alt">${esc(a[O()].t)}</p><div class="meta">${esc(a.src)} · ${time(a)}</div></div>${art(a,"c")}</button>`).join("")}</div>`;
+ m.innerHTML=(h?`<button class="hero" data-id="${h.id}">${art(h,"h")}<div class="ov">${tag(h)}<h2>${esc(h[L].t)}</h2><p class="alt">${esc(h[O()].t)}</p><div class="meta">${esc(h.src)} · ${time(h)}</div></div></button>`:"")+`<div class="pad">${u.demo?`<p class="demo">${u.demo}</p>`:""}${h?`<div class="meta" style="font-weight:700;margin-bottom:2px">${u.latest}</div>`:""}${rest.map(a=>`<button class="item" data-id="${a.id}"><div>${tag(a)}<h3>${esc(a[L].t)}</h3><p class="alt">${esc(a[O()].t)}</p><div class="meta">${esc(a.src)} · ${time(a)}</div></div>${art(a,"c")}</button>`).join("")}</div>`;
 }
 function open(id){const a=A.find(x=>x.id===id),t=a[L],u=UI[L],fav=F.includes(id),s=$("#sheet");
- s.innerHTML=`<div class="art">${art(a,"s").slice(17,-6)}<div class="bar"><button id="cl" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button id="fv" aria-label="${u.fav}" aria-pressed="${fav}"><svg width="20" height="20" viewBox="0 0 24 24" fill="${fav?"#ffce00":"none"}" stroke="${fav?"#ffce00":"#fff"}" stroke-width="2.2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div></div><div class="body">${tag(a)}<h2>${esc(t.t)}</h2><p class="alt">${esc(a[O()].t)}</p><div class="figure"><strong style="color:${a.r==="Entreprises"?"#c99a00":R[a.r][0]}">${esc(a.fig)}</strong><span>${esc(a.figT[L])}</span></div><div class="blk"><b>${u.what}</b><p>${esc(t.w)}</p></div><div class="blk"><b>${u.ctx}</b><p>${esc(t.c)}</p></div>${t.n?`<div class="blk"><b>${u.next}</b><p>${esc(t.n)}</p></div>`:""}<div class="src">${u.src} : ${esc(a.src)} · ${time(a)}</div><button class="btn" id="sh" style="margin-top:16px">${u.share}</button><p class="demo" style="margin-top:14px">${u.demo}</p></div>`;
+ s.innerHTML=`<div class="art">${art(a,"s").slice(17,-6)}<div class="bar"><button id="cl" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button id="fv" aria-label="${u.fav}" aria-pressed="${fav}"><svg width="20" height="20" viewBox="0 0 24 24" fill="${fav?"#ffce00":"none"}" stroke="${fav?"#ffce00":"#fff"}" stroke-width="2.2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div></div><div class="body">${tag(a)}<h2>${esc(t.t)}</h2><p class="alt">${esc(a[O()].t)}</p>${a.fig?`<div class="figure"><strong style="color:${a.r==="Entreprises"?"#c99a00":R[a.r][0]}">${esc(a.fig)}</strong><span>${esc(a.figT[L])}</span></div>`:""}<div class="blk"><b>${u.what}</b><p>${esc(t.w)}</p></div><div class="blk"><b>${u.ctx}</b><p>${esc(t.c)}</p></div>${t.n?`<div class="blk"><b>${u.next}</b><p>${esc(t.n)}</p></div>`:""}<div class="src">${u.src} : ${esc(a.src)} · ${time(a)}${a.url?` · <a href="${esc(a.url)}" target="_blank" rel="noopener">${L==="fr"?"Lire l\u2019article":"Zum Artikel"} →</a>`:""}</div><button class="btn" id="sh" style="margin-top:16px">${u.share}</button><p class="demo" style="margin-top:14px">${u.demo}</p></div>`;
  s.classList.add("open");s.setAttribute("aria-hidden","false");s.dataset.id=id;$("#cl").focus()}
 function close(){const s=$("#sheet");s.classList.remove("open");s.setAttribute("aria-hidden","true")}
 let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1600)}
@@ -315,6 +315,16 @@ $("#app").addEventListener("change",e=>{if(e.target.id==="ecity"){ecity=e.target
 $("#q").addEventListener("input",e=>{q=e.target.value.trim();render()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 render();
+function sec(t,re){const m=t.match(re);return m?m[1].trim():""}
+function toArt(o){const d=k=>{try{return decodeURIComponent(o[k]||"")}catch(e){return o[k]||""}};
+ const tx=d("texte").replace(/ – https:\/\/\S+/g,""),l1=tx.split("\n")[0].replace(/🇫🇷🇩🇪/,"").trim(),[tf,td]=l1.split("|").map(x=>(x||"").trim());
+ const fr=tx.split("🇩🇪")[0],de=tx.split("🇩🇪").slice(1).join("🇩🇪"),r=d("rubrique"),ty=d("type").toLowerCase();
+ return{id:d("id"),r:R[r]?r:"Économie",k:ty.includes("grand")?"gf":"",d:d("date")+"T12:00:00",src:d("source"),fig:"",figT:{fr:"",de:""},url:d("url"),
+ fr:{t:tf||l1,w:sec(fr,/📌[^:]*:\s*([^\n]+)/),c:sec(fr,/🔎[^:]*:\s*([^\n]+)/),n:sec(fr,/👀[^:]*:\s*([^\n]+)/)},
+ de:{t:td||tf||l1,w:sec(de,/📌[^:]*:\s*([^\n]+)/),c:sec(de,/🔎[^:]*:\s*([^\n]+)/),n:sec(de,/👀[^:]*:\s*([^\n]+)/)}}}
+fetch("articles.ndjson",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(t=>{const seen=new Set(),L2=[];
+ for(const line of t.split("\n")){if(!line.trim())continue;try{const a=toArt(JSON.parse(line));if(a.id&&!seen.has(a.id)&&a.fr.t){seen.add(a.id);L2.push(a)}}catch(e){}}
+ if(L2.length){A.length=0;A.push(...L2);UI.fr.demo="";UI.de.demo="";render()}}).catch(()=>{});
 if(location.hash&&A.some(a=>"#"+a.id===location.hash))open(location.hash.slice(1));
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 }
