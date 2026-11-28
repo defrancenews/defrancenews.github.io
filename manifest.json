@@ -1,0 +1,16 @@
+{
+  "name": "DeFrance – l'actu franco-allemande",
+  "short_name": "DeFrance",
+  "description": "L'actualité franco-allemande en français et en allemand, l'agenda des grands rendez-vous et une IA sur la coopération franco-allemande et européenne.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1b38",
+  "theme_color": "#0c1b38",
+  "lang": "fr",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

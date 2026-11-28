@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1b38">
+<meta name="description" content="DeFrance : l'actualité franco-allemande en français et en allemand, un agenda des grands rendez-vous et une IA pour comprendre la coopération franco-allemande et européenne.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DeFrance">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>DeFrance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un média d'info franco-allemand, sérieux et vivant, comme un quotidien qui serait né sur téléphone.
+   IDEA: la une d'un journal bilingue : chaque titre existe dans les deux langues, un filet bleu-blanc-rouge / noir-rouge-or signe la marque.
+   PICTURE: l'appli elle-même, cadrée dans un téléphone sur grand écran, plein écran sur mobile.
+   COLOUR and TYPE: bleu nuit DeFrance #0C1B38 dominant, blanc, couleurs de rubrique en accents ; Anton pour les titres, Inter pour le texte.
+   LAYOUT: barre du haut, puces, une plein cadre puis fil éditorial ; onglets Fil / IA / Favoris / Réglages ; article en panneau. */
+:root{color-scheme:light dark;--bg:light-dark(#e9edf4,#050b17);--app:light-dark(#f6f7fa,#0a1426);--card:light-dark(#fff,#111e36);--ink:light-dark(#0c1b38,#eef2f9);--mute:light-dark(#5a6780,#9aa8c0);--line:light-dark(#e0e5ee,#1e2d49);--navy:#0c1b38;--acc:light-dark(#0055a4,#7fb2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ffce00;outline-offset:2px}
+.stage{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.phone{width:100%;max-width:410px;height:min(860px,calc(100vh - 48px));background:var(--app);border-radius:38px;box-shadow:0 30px 80px rgba(12,27,56,.28),0 0 0 10px #0c1b38;overflow:hidden;position:relative;display:flex;flex-direction:column}
+@media(max-width:600px){.stage{padding:0}.phone{max-width:none;height:100vh;height:100dvh;border-radius:0;box-shadow:none}}
+.filet{display:flex;height:4px;flex:none}.filet i{flex:1}
+.top{background:var(--navy);color:#fff;padding:14px 16px 12px}
+.row{display:flex;align-items:center;gap:10px}
+.brand{font:400 27px/1 Anton,sans-serif;letter-spacing:.4px;flex:1}
+.brand small{display:block;font:500 11px/1.4 Inter,sans-serif;letter-spacing:.2px;color:#c8d2e1;margin-top:3px}
+.lang{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+.lang button{border:0;background:none;color:#c8d2e1;font-weight:700;font-size:13px;padding:7px 12px;border-radius:999px;min-height:34px}
+.lang button.on{background:#fff;color:var(--navy)}
+.icon{border:0;background:rgba(255,255,255,.12);width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.search{margin-top:12px;display:none}.search.open{display:block}
+.search input{width:100%;border:0;border-radius:12px;padding:11px 14px;font:16px Inter,sans-serif;background:#fff;color:#0c1b38}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none;background:var(--app);border-bottom:1px solid var(--line);flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;min-height:36px;display:flex;align-items:center;gap:7px}
+.chip b{width:9px;height:9px;border-radius:50%}
+.chip.on{background:var(--ink);color:var(--app);border-color:var(--ink)}
+main{flex:1;overflow-y:auto}
+.pad{padding:16px 16px 28px}
+.demo{font-size:12px;color:var(--mute);margin:0 0 12px}
+.hero{border:0;padding:0;text-align:left;width:100%;display:block;position:relative;background:var(--navy);color:#fff}
+.hero .art{height:300px}
+.hero .ov{position:absolute;inset:auto 0 0 0;padding:70px 18px 18px;background:linear-gradient(transparent,rgba(12,27,56,.92) 45%)}
+.hero h2{font:400 32px/1.04 Anton,sans-serif;margin:8px 0 4px;letter-spacing:.3px;text-wrap:balance}
+.hero .alt{color:#c8d2e1;font-size:14px;margin:0 0 8px}
+.hero .meta{color:#c8d2e1}
+.item{border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left;padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:14px}
+.item h3{font:400 20px/1.12 Anton,sans-serif;letter-spacing:.2px;margin:6px 0 4px;text-wrap:balance}
+.item .alt{font-size:13px;color:var(--mute);margin:0 0 6px;line-height:1.35}
+.item .art{height:92px;border-radius:10px;overflow:hidden}
+.meta{font-size:12.5px;color:var(--mute)}
+.tag{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:5px;display:inline-block}
+.kind{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:5px;background:#ffce00;color:#0c1b38;margin-left:4px}
+.art svg{width:100%;height:100%;display:block}
+.empty{text-align:center;color:var(--mute);padding:50px 20px}.empty strong{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding:6px 6px calc(6px + env(safe-area-inset-bottom));flex:none}
+nav button{flex:1;border:0;background:none;padding:8px 2px;font-size:12px;font-weight:600;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px}
+nav button.on{color:var(--ink)}nav svg{width:22px;height:22px}
+.sheet{position:absolute;inset:0;background:var(--app);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;z-index:5}
+.sheet.open{transform:none}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+.sheet .art{height:240px;flex:none;position:relative}
+.sheet .bar{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between}
+.sheet .bar button{border:0;width:42px;height:42px;border-radius:50%;background:rgba(12,27,56,.7);color:#fff;display:grid;place-items:center}
+.sheet .body{overflow-y:auto;padding:18px 20px 30px;flex:1}
+.sheet h2{font:400 31px/1.05 Anton,sans-serif;margin:10px 0 4px;letter-spacing:.3px;text-wrap:balance}
+.sheet .alt{color:var(--mute);font-size:14px;margin:0 0 14px}
+.figure{display:flex;align-items:baseline;gap:10px;margin:4px 0 16px;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.figure strong{font:400 44px/1 Anton,sans-serif}.figure span{color:var(--mute);font-size:14px}
+.blk{margin-bottom:16px}.blk b{display:block;font-size:12.5px;font-weight:700;color:var(--acc);margin-bottom:3px}.blk p{margin:0;font-size:16px}
+.src{font-size:13px;color:var(--mute);margin-top:14px}
+.btn{width:100%;border:0;background:var(--navy);color:#fff;border-radius:14px;padding:13px;font-weight:700;min-height:48px}
+:root[data-theme=dark] .btn{background:#ffce00;color:#0c1b38}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:#ffce00;color:#0c1b38}}
+.toast{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--app);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;white-space:nowrap}.toast.show{opacity:1}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;margin-bottom:16px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px;font-weight:700;font-size:14px;color:var(--mute);min-height:40px}
+.seg button.on{background:var(--navy);color:#fff}
+.ia-head{font:400 26px/1.08 Anton,sans-serif;margin:0 0 6px;letter-spacing:.3px}
+.ia-sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.qnum{font-size:12.5px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between}
+.prog{height:5px;background:var(--line);border-radius:3px;margin:8px 0 14px;overflow:hidden}.prog i{display:block;height:100%;background:#2eb872;transition:width .3s}
+.qtext{font-weight:700;font-size:17px;line-height:1.35;margin:0 0 14px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--app);border-radius:12px;padding:12px 14px;margin-bottom:8px;font-size:15px;min-height:48px}
+.opt.good{border-color:#2eb872;background:light-dark(#e8f8ef,#0f3322)}.opt.bad{border-color:#dd0000;background:light-dark(#fdeaea,#3a1313)}
+.expl{margin-top:10px;font-size:14.5px;padding:12px 14px;border-radius:12px;background:light-dark(#eef3fb,#13213b)}
+.expl b{display:block;margin-bottom:3px}
+.score{text-align:center}.score strong{font:400 64px/1 Anton,sans-serif;display:block;margin:6px 0}
+.msgs{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.m{max-width:88%;padding:11px 14px;border-radius:16px;font-size:15px;line-height:1.45}
+.m.u{align-self:flex-end;background:var(--navy);color:#fff;border-bottom-right-radius:5px}
+.m.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
+.m.a p{margin:0 0 8px}.m.a p:last-child{margin:0}.m.a .s{font-size:12.5px;color:var(--mute)}
+.sugg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.sugg button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-size:13.5px;text-align:left;min-height:40px}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 14px;font:16px Inter,sans-serif}
+.ask button{border:0;background:var(--navy);color:#fff;border-radius:12px;padding:0 16px;font-weight:700;min-height:46px}
+.legal{font-size:12px;color:var(--mute);margin:10px 0 0}
+.ev{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ev .d{background:var(--navy);color:#fff;border-radius:12px;text-align:center;padding:8px 4px;align-self:start}
+.ev .d strong{display:block;font:400 26px/1 Anton,sans-serif}.ev .d span{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+.ev h3{font:400 19px/1.15 Anton,sans-serif;letter-spacing:.2px;margin:6px 0 2px}
+.ev .alt{font-size:13px;color:var(--mute);margin:0 0 6px}
+.ev p.x{margin:0 0 8px;font-size:14.5px}
+.ev a{color:var(--acc);font-weight:700;font-size:14px;text-decoration:none}
+.cd{font-size:12px;font-weight:700;color:#2eb872;margin-left:6px}
+.loc{display:grid;gap:8px;margin:10px 0 4px}.loc .seg button{font-size:13px;padding:8px 4px}
+#ecity{width:100%;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 12px;font:16px Inter,sans-serif;min-height:46px}
+.mon{font-weight:700;font-size:13px;color:var(--mute);margin:18px 0 0;text-transform:capitalize}
+.set{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 14px;margin-bottom:14px}
+.set div{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:12px}.set div:last-child{border:0}
+.set small{color:var(--mute);display:block;font-size:13px}
+.sw{width:48px;height:28px;border-radius:999px;border:0;background:var(--line);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}.sw.on{background:#2eb872}.sw.on::after{left:23px}
+.stage{padding:0;display:block}
+.phone{max-width:520px;margin:0 auto;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
+@media(min-width:600px){.phone{box-shadow:0 0 0 1px var(--line),0 20px 60px rgba(12,27,56,.12)}}
+.top{padding-top:calc(14px + env(safe-area-inset-top))}
+.ics{border:0;background:none;color:var(--acc);font-weight:700;font-size:14px;padding:0;margin-left:14px;min-height:32px}
+</style>
+</head>
+<body>
+<div class="stage"><div class="phone" id="app">
+  <div class="filet" aria-hidden="true"><i style="background:#0055a4"></i><i style="background:#fff"></i><i style="background:#dd0000"></i><i style="background:#111"></i><i style="background:#dd0000"></i><i style="background:#ffce00"></i></div>
+  <header class="top">
+    <div class="row">
+      <div class="brand">DeFrance<small data-t="tag">L'actu franco-allemande, en FR et en DE</small></div>
+      <button class="icon" id="sBtn" aria-label="Rechercher"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <div class="lang" role="group" aria-label="Langue"><button data-l="fr" class="on">FR</button><button data-l="de">DE</button></div>
+    </div>
+    <div class="search" id="sBox"><input id="q" type="search" aria-label="Rechercher"></div>
+  </header>
+  <div class="chips" id="chips"></div>
+  <main id="main"></main>
+  <nav id="nav">
+    <button data-v="feed" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 17h6"/></svg><span data-t="feed">Le fil</span></button>
+    <button data-v="ag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="ag">Agenda</span></button>
+    <button data-v="ia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3.2L7 19l1.4-6.2L4 9l5.8-.7z"/></svg><span data-t="ia">IA</span></button>
+    <button data-v="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span data-t="fav">Favoris</span></button>
+    <button data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span data-t="set">Réglages</span></button>
+  </nav>
+  <section class="sheet" id="sheet" aria-hidden="true"></section>
+  <div class="toast" id="toast"></div>
+</div></div>
+
+<script>
+{
+const R={Entreprises:["#ffce00","#0c1b38","Unternehmen"],Industrie:["#f39200","#0c1b38","Industrie"],Retail:["#e6007e","#fff","Handel"],Tech:["#00b4d8","#0c1b38","Tech"],Spatial:["#7b61ff","#fff","Raumfahrt"],"Économie":["#2eb872","#0c1b38","Wirtschaft"],Politique:["#0055a4","#fff","Politik"],"Défense":["#6b7f3a","#fff","Verteidigung"],"Énergie":["#00a99d","#fff","Energie"],"Géopolitique":["#dd0000","#fff","Geopolitik"]};
+const UI={fr:{tag:"L'actu franco-allemande, en FR et en DE",feed:"Le fil",ia:"IA",fav:"Favoris",set:"Réglages",all:"Tout",latest:"Dernières infos",what:"Ce qui se passe",ctx:"Le contexte",next:"À suivre",src:"Source",save:"Ajouté aux favoris",unsave:"Retiré des favoris",copy:"Lien copié",share:"Partager l'article",q:"Rechercher une entreprise, un sujet…",none:"Aucun article",noneT:"Essayez une autre rubrique ou un autre mot.",favE:"Pas encore de favoris",favT:"Touchez le signet d'un article pour le garder ici.",demo:"Contenu de démonstration : entreprises et chiffres du fil fictifs.",gf:"Grand format",pp:"Pépite",min:"min",notif:"Notifications",notifT:"Une alerte pour chaque grand format",lg:"Langue de l'appli",lgT:"Modifiable à tout moment en haut",ab:"À propos",abT:"DeFrance fait connaître la coopération franco-allemande et européenne, à partir de faits sourcés.",ago:h=>h<24?`il y a ${h} h`:`il y a ${Math.round(h/24)} j`,
+ag:"Agenda",agh:"Agenda franco-allemand",ags:"Les grands rendez-vous économiques, tech, culturels et institutionnels entre nos deux pays. Dates vérifiées sur les sites officiels.",cats:{all:"Tout",eco:"Éco",tech:"Tech",cult:"Culture",inst:"Institutions"},off2:"Site officiel",ics:"Ajouter à mon agenda",where:{all:"Partout",fr:"En France",de:"En Allemagne"},city:"Toutes les villes",noev:"Aucun événement pour ces filtres.",inD:n=>n===0?"aujourd'hui":n===1?"demain":`dans ${n} j`,quiz:"Quiz",chat:"Frag DeFrance",qh:"Testez vos connaissances",qs:"8 questions sur la France, l'Allemagne et l'Europe. Explication après chaque réponse.",qn:(i,n)=>`Question ${i} sur ${n}`,good:"Bonne réponse.",bad:"Pas tout à fait.",nextQ:"Question suivante",see:"Voir mon score",again:"Recommencer",sc:"Votre score",scT:s=>s>=7?"Excellent, vous connaissez le couple franco-allemand sur le bout des doigts.":s>=4?"Bonne base. Les explications vous ont donné le reste.":"Un bon début. Rejouez pour retenir l'essentiel.",
+ch:"Frag DeFrance",cs:"Posez vos questions sur la coopération franco-allemande, l'Union européenne et la culture des deux pays.",ph:"Votre question…",send:"Envoyer",legal:"Réponses générées par une IA (Mistral AI), qui peut se tromper : vérifiez les sources. Les questions peuvent servir à améliorer les modèles de Mistral. N'y indiquez pas d'informations personnelles.",demoC:"Démonstration : réponses pré-rédigées. En ligne, l'IA répondra à toutes les questions.",off:"Dans la version en ligne, l'IA de DeFrance répondra ici à votre question. Pour la démo, choisissez une question proposée."},
+de:{tag:"Deutsch-französische News, auf DE und FR",feed:"Feed",ia:"KI",fav:"Favoriten",set:"Einstellungen",all:"Alle",latest:"Neueste Meldungen",what:"Worum es geht",ctx:"Hintergrund",next:"Ausblick",src:"Quelle",save:"Zu Favoriten hinzugefügt",unsave:"Aus Favoriten entfernt",copy:"Link kopiert",share:"Artikel teilen",q:"Unternehmen oder Thema suchen…",none:"Keine Artikel",noneT:"Andere Rubrik oder anderes Wort versuchen.",favE:"Noch keine Favoriten",favT:"Tippen Sie auf das Lesezeichen eines Artikels.",demo:"Demo-Inhalt: Unternehmen und Zahlen im Feed sind fiktiv.",gf:"Großformat",pp:"Perle",min:"Min.",notif:"Benachrichtigungen",notifT:"Eine Meldung für jedes Großformat",lg:"Sprache der App",lgT:"Jederzeit oben umschaltbar",ab:"Über uns",abT:"DeFrance macht die deutsch-französische und europäische Zusammenarbeit bekannt, auf Basis belegter Fakten.",ago:h=>h<24?`vor ${h} Std.`:`vor ${Math.round(h/24)} T.`,
+ag:"Termine",agh:"Deutsch-französische Termine",ags:"Die wichtigsten Termine aus Wirtschaft, Tech, Kultur und Politik zwischen beiden Ländern. Daten geprüft auf den offiziellen Websites.",cats:{all:"Alle",eco:"Wirtschaft",tech:"Tech",cult:"Kultur",inst:"Institutionen"},off2:"Offizielle Website",ics:"In meinen Kalender",where:{all:"Überall",fr:"In Frankreich",de:"In Deutschland"},city:"Alle Städte",noev:"Keine Termine für diese Filter.",inD:n=>n===0?"heute":n===1?"morgen":`in ${n} T.`,quiz:"Quiz",chat:"Frag DeFrance",qh:"Testen Sie Ihr Wissen",qs:"8 Fragen zu Frankreich, Deutschland und Europa. Erklärung nach jeder Antwort.",qn:(i,n)=>`Frage ${i} von ${n}`,good:"Richtig.",bad:"Nicht ganz.",nextQ:"Nächste Frage",see:"Mein Ergebnis",again:"Noch einmal",sc:"Ihr Ergebnis",scT:s=>s>=7?"Ausgezeichnet, Sie kennen das deutsch-französische Paar sehr gut.":s>=4?"Gute Grundlage. Den Rest haben die Erklärungen geliefert.":"Ein guter Anfang. Spielen Sie noch einmal.",
+ch:"Frag DeFrance",cs:"Stellen Sie Ihre Fragen zur deutsch-französischen Zusammenarbeit, zur Europäischen Union und zur Kultur beider Länder.",ph:"Ihre Frage…",send:"Senden",legal:"Antworten einer KI (Mistral AI), die sich irren kann: Prüfen Sie die Quellen. Fragen können zur Verbesserung der Mistral-Modelle genutzt werden. Bitte keine persönlichen Daten eingeben.",demoC:"Demo: vorformulierte Antworten. Online beantwortet die KI alle Fragen.",off:"In der Online-Version beantwortet die KI von DeFrance hier Ihre Frage. Für die Demo wählen Sie bitte eine vorgeschlagene Frage."}};
+const A=[
+{id:"a1",r:"Industrie",k:"gf",h:2,src:"Handelsblatt / Les Échos",fig:"450 M€",figT:{fr:"investis sur 3 ans",de:"Investition über 3 Jahre"},
+fr:{t:"Grand format : Valtérac double son usine de Sarre",w:"Le groupe lyonnais Valtérac va agrandir son site de Sarrelouis pour y produire des modules de batteries. Le chantier doit créer 600 emplois d'ici 2029.",c:"Valtérac réalise déjà 18 % de ses ventes en Allemagne, son premier marché à l'export. Le site sarrois emploie aujourd'hui 900 personnes.",n:"Le permis de construire doit être déposé en janvier."},
+de:{t:"Großformat: Valtérac verdoppelt Saar-Werk",w:"Der Lyoner Konzern Valtérac baut seinen Standort in Saarlouis für die Produktion von Batteriemodulen aus. Bis 2029 sollen 600 Stellen entstehen.",c:"Valtérac erzielt bereits 18 % seines Umsatzes in Deutschland, seinem wichtigsten Exportmarkt. Am Saar-Standort arbeiten heute 900 Menschen.",n:"Der Bauantrag soll im Januar eingereicht werden."}},
+{id:"a2",r:"Entreprises",k:"pp",h:5,src:"L'Usine Nouvelle",fig:"80",figT:{fr:"postes à Cologne",de:"Stellen in Köln"},
+fr:{t:"La PME Hélioptique s'implante à Cologne",w:"Le fabricant alsacien de capteurs optiques ouvre un bureau commercial et un atelier de calibration à Cologne. 80 recrutements sont prévus.",c:"L'entreprise de 240 salariés vend surtout à l'industrie automobile allemande.",n:""},
+de:{t:"Mittelständler Hélioptique kommt nach Köln",w:"Der elsässische Hersteller optischer Sensoren eröffnet in Köln ein Vertriebsbüro und eine Kalibrierwerkstatt. 80 Neueinstellungen sind geplant.",c:"Das Unternehmen mit 240 Beschäftigten liefert vor allem an die deutsche Autoindustrie.",n:""}},
+{id:"a3",r:"Spatial",h:9,src:"Air & Cosmos / FAZ",fig:"12",figT:{fr:"satellites commandés",de:"bestellte Satelliten"},
+fr:{t:"Orbis et Nordlicht s'allient sur l'orbite basse",w:"La start-up toulousaine Orbis et le brêmois Nordlicht vont construire ensemble 12 satellites d'observation pour un client européen.",c:"Les deux sociétés sont nées il y a moins de dix ans et emploient ensemble 400 personnes.",n:"Un premier lancement est visé pour fin 2027."},
+de:{t:"Orbis und Nordlicht bündeln Kräfte im Orbit",w:"Das Toulouser Start-up Orbis und das Bremer Unternehmen Nordlicht bauen gemeinsam 12 Erdbeobachtungssatelliten für einen europäischen Kunden.",c:"Beide Firmen sind jünger als zehn Jahre und beschäftigen zusammen 400 Menschen.",n:"Ein erster Start ist für Ende 2027 geplant."}},
+{id:"a4",r:"Retail",h:14,src:"Lebensmittel Zeitung",fig:"25",figT:{fr:"magasins d'ici 2028",de:"Filialen bis 2028"},
+fr:{t:"L'enseigne Maison Brune vise 25 magasins outre-Rhin",w:"La chaîne de boulangeries Maison Brune annonce un plan d'ouvertures en Bavière et dans le Bade-Wurtemberg, avec un franchisé local.",c:"L'enseigne compte 310 boutiques en France et teste depuis un an deux points de vente à Munich.",n:""},
+de:{t:"Maison Brune plant 25 Filialen in Deutschland",w:"Die Bäckereikette Maison Brune kündigt Eröffnungen in Bayern und Baden-Württemberg mit einem lokalen Franchisepartner an.",c:"Die Kette hat 310 Läden in Frankreich und testet seit einem Jahr zwei Standorte in München.",n:""}},
+{id:"a5",r:"Énergie",h:20,src:"tagesschau / Le Monde",fig:"2 GW",figT:{fr:"de capacité",de:"Kapazität"},
+fr:{t:"Un câble électrique entre l'Alsace et le Bade",w:"Les gestionnaires de réseau des deux pays lancent l'étude d'une nouvelle interconnexion de 2 gigawatts sous le Rhin.",c:"Les échanges d'électricité entre la France et l'Allemagne passent aujourd'hui par une dizaine de lignes.",n:"Une consultation publique ouvrira au printemps."},
+de:{t:"Neue Stromtrasse zwischen Elsass und Baden",w:"Die Netzbetreiber beider Länder starten die Planung einer neuen 2-Gigawatt-Verbindung unter dem Rhein.",c:"Der Stromaustausch zwischen Frankreich und Deutschland läuft heute über rund zehn Leitungen.",n:"Im Frühjahr beginnt eine öffentliche Konsultation."}},
+{id:"a6",r:"Tech",h:30,src:"Handelsblatt",fig:"60 M€",figT:{fr:"levés",de:"eingesammelt"},
+fr:{t:"La berlinoise Kiwa lève 60 M€ auprès de fonds français",w:"La start-up de logiciels de maintenance industrielle boucle un tour de table mené par deux fonds parisiens et ouvre un bureau à Lyon.",c:"Kiwa compte 150 clients industriels, dont un tiers en France.",n:""},
+de:{t:"Berliner Start-up Kiwa holt 60 Mio. € aus Paris",w:"Der Anbieter von Wartungssoftware für die Industrie schließt eine Runde unter Führung zweier Pariser Fonds ab und eröffnet ein Büro in Lyon.",c:"Kiwa hat 150 Industriekunden, ein Drittel davon in Frankreich.",n:""}},
+{id:"a7",r:"Défense",h:46,src:"Hartpunkt / Opex360",fig:"3",figT:{fr:"pays partenaires",de:"Partnerländer"},
+fr:{t:"Drones : un démonstrateur franco-allemand présenté",w:"Deux industriels fictifs de la défense dévoilent un démonstrateur de drone de reconnaissance développé avec un troisième partenaire européen.",c:"Le projet est financé à parts égales par les trois industriels.",n:"Des essais en vol sont prévus l'été prochain."},
+de:{t:"Drohnen: deutsch-französischer Demonstrator",w:"Zwei fiktive Rüstungsfirmen stellen einen Aufklärungsdrohnen-Demonstrator vor, entwickelt mit einem dritten europäischen Partner.",c:"Das Projekt wird von den drei Herstellern zu gleichen Teilen finanziert.",n:"Flugtests sind für den nächsten Sommer geplant."}}
+];
+const Q=[
+{fr:["Quel traité a scellé la réconciliation franco-allemande en 1963 ?",["Le traité de Rome","Le traité de l'Élysée","Le traité de Maastricht","Le traité de Versailles"],"Signé le 22 janvier 1963 à Paris par Charles de Gaulle et Konrad Adenauer, le traité de l'Élysée organise des consultations régulières entre les deux gouvernements."],
+ de:["Welcher Vertrag besiegelte 1963 die deutsch-französische Aussöhnung?",["Die Römischen Verträge","Der Élysée-Vertrag","Der Vertrag von Maastricht","Der Versailler Vertrag"],"Am 22. Januar 1963 in Paris von Charles de Gaulle und Konrad Adenauer unterzeichnet, regelt der Élysée-Vertrag regelmäßige Konsultationen beider Regierungen."],a:1},
+{fr:["Quel organisme, créé en 1963, finance les échanges de jeunes entre les deux pays ?",["L'OFAJ (Office franco-allemand pour la Jeunesse)","Le Goethe-Institut","Erasmus+","L'Institut français"],"L'OFAJ est né dans la foulée du traité de l'Élysée. Depuis, il a permis à plusieurs millions de jeunes de participer à des échanges."],
+ de:["Welche 1963 gegründete Einrichtung fördert den Jugendaustausch zwischen beiden Ländern?",["Das DFJW (Deutsch-Französisches Jugendwerk)","Das Goethe-Institut","Erasmus+","Das Institut français"],"Das DFJW entstand im Zuge des Élysée-Vertrags. Seitdem hat es Millionen junger Menschen den Austausch ermöglicht."],a:0},
+{fr:["Où siège la chaîne culturelle franco-allemande Arte ?",["Paris","Berlin","Strasbourg","Bruxelles"],"Arte a son siège à Strasbourg, ville symbole de la réconciliation et siège officiel du Parlement européen."],
+ de:["Wo hat der deutsch-französische Kultursender Arte seinen Sitz?",["Paris","Berlin","Straßburg","Brüssel"],"Arte hat seinen Sitz in Straßburg, einer Symbolstadt der Aussöhnung und offiziellem Sitz des Europäischen Parlaments."],a:2},
+{fr:["En 2019, quel traité a complété le traité de l'Élysée ?",["Le traité d'Aix-la-Chapelle","Le traité de Lisbonne","Le traité de Nice","Le traité de Berlin"],"Signé le 22 janvier 2019 à Aix-la-Chapelle, il renforce la coopération, notamment dans les régions frontalières."],
+ de:["Welcher Vertrag ergänzte 2019 den Élysée-Vertrag?",["Der Vertrag von Aachen","Der Vertrag von Lissabon","Der Vertrag von Nizza","Der Berliner Vertrag"],"Am 22. Januar 2019 in Aachen unterzeichnet, stärkt er die Zusammenarbeit, besonders in den Grenzregionen."],a:0},
+{fr:["Combien d'États membres compte l'Union européenne ?",["25","27","28","30"],"L'UE compte 27 États membres depuis la sortie du Royaume-Uni en 2020."],
+ de:["Wie viele Mitgliedstaaten hat die Europäische Union?",["25","27","28","30"],"Die EU hat seit dem Austritt des Vereinigten Königreichs 2020 27 Mitgliedstaaten."],a:1},
+{fr:["Qui réunit les chefs d'État ou de gouvernement des pays de l'UE ?",["Le Conseil de l'Europe","Le Conseil européen","La Commission européenne","Le Parlement européen"],"Le Conseil européen fixe les grandes orientations politiques. À ne pas confondre avec le Conseil de l'Europe, une organisation distincte qui n'appartient pas à l'UE."],
+ de:["Wer bringt die Staats- und Regierungschefs der EU-Länder zusammen?",["Der Europarat","Der Europäische Rat","Die Europäische Kommission","Das Europäische Parlament"],"Der Europäische Rat legt die politischen Leitlinien fest. Nicht zu verwechseln mit dem Europarat, einer eigenen Organisation außerhalb der EU."],a:1},
+{fr:["En quelle année le programme d'échanges universitaires Erasmus a-t-il été lancé ?",["1957","1987","1999","2004"],"Erasmus a été lancé en 1987. Il s'appelle aujourd'hui Erasmus+ et couvre aussi la formation professionnelle et le sport."],
+ de:["In welchem Jahr startete das Studierendenaustauschprogramm Erasmus?",["1957","1987","1999","2004"],"Erasmus startete 1987. Heute heißt es Erasmus+ und umfasst auch Berufsbildung und Sport."],a:1},
+{fr:["Quel jour célèbre-t-on la Journée franco-allemande ?",["9 mai","3 octobre","14 juillet","22 janvier"],"Le 22 janvier, date anniversaire du traité de l'Élysée. Le 9 mai, c'est la Journée de l'Europe."],
+ de:["An welchem Tag feiert man den Deutsch-Französischen Tag?",["9. Mai","3. Oktober","14. Juli","22. Januar"],"Am 22. Januar, dem Jahrestag des Élysée-Vertrags. Der 9. Mai ist der Europatag."],a:3}
+];
+const C=[
+{fr:["Qu'est-ce que le traité de l'Élysée ?",["Le traité de l'Élysée a été signé le 22 janvier 1963 par le président Charles de Gaulle et le chancelier Konrad Adenauer.","Il prévoit des consultations régulières entre les gouvernements, des rencontres entre ministres et un renforcement des échanges de jeunes, qui ont donné naissance à l'OFAJ.","En 2019, le traité d'Aix-la-Chapelle l'a complété, notamment pour les régions frontalières."],"Sources : France Diplomatie, Auswärtiges Amt"],
+ de:["Was ist der Élysée-Vertrag?",["Der Élysée-Vertrag wurde am 22. Januar 1963 von Präsident Charles de Gaulle und Bundeskanzler Konrad Adenauer unterzeichnet.","Er sieht regelmäßige Regierungskonsultationen, Ministertreffen und einen verstärkten Jugendaustausch vor, aus dem das DFJW hervorging.","2019 wurde er durch den Vertrag von Aachen ergänzt, vor allem für die Grenzregionen."],"Quellen: Auswärtiges Amt, France Diplomatie"]},
+{fr:["Quelle différence entre Conseil européen et Conseil de l'UE ?",["Le Conseil européen réunit les chefs d'État ou de gouvernement. Il fixe les grandes orientations politiques de l'Union, mais ne vote pas les lois.","Le Conseil de l'Union européenne réunit les ministres des États membres par domaine (agriculture, économie…). Il adopte les textes législatifs avec le Parlement européen.","Le Conseil de l'Europe, enfin, est une organisation distincte de 46 pays, qui n'appartient pas à l'UE."],"Sources : site officiel de l'Union européenne (european-union.europa.eu)"],
+ de:["Was unterscheidet den Europäischen Rat vom Rat der EU?",["Der Europäische Rat versammelt die Staats- und Regierungschefs. Er legt die politischen Leitlinien fest, beschließt aber keine Gesetze.","Der Rat der Europäischen Union versammelt die Fachministerinnen und -minister der Mitgliedstaaten. Er beschließt Gesetze gemeinsam mit dem Europäischen Parlament.","Der Europarat ist eine eigene Organisation mit 46 Staaten außerhalb der EU."],"Quelle: offizielle EU-Website (european-union.europa.eu)"]},
+{fr:["Comment partir étudier ou travailler en Allemagne ?",["Plusieurs dispositifs existent : l'OFAJ pour les échanges et stages des jeunes, Erasmus+ pour les études et la formation, l'Université franco-allemande pour les doubles diplômes.","Au sein de l'UE, un citoyen français peut vivre et travailler en Allemagne sans visa ni permis de travail, grâce à la libre circulation.","Pour l'accompagnement, les chambres de commerce franco-allemandes et les services d'emploi des deux pays proposent des conseils."],"Sources : OFAJ, Université franco-allemande, Commission européenne"],
+ de:["Wie kann man in Frankreich studieren oder arbeiten?",["Es gibt mehrere Programme: das DFJW für Austausch und Praktika junger Menschen, Erasmus+ für Studium und Ausbildung, die Deutsch-Französische Hochschule für Doppelabschlüsse.","Innerhalb der EU können deutsche Staatsangehörige dank der Freizügigkeit ohne Visum und Arbeitserlaubnis in Frankreich leben und arbeiten.","Beratung bieten die deutsch-französischen Handelskammern und die Arbeitsverwaltungen beider Länder."],"Quellen: DFJW, Deutsch-Französische Hochschule, Europäische Kommission"]},
+{fr:["L'Europe est-elle trop bureaucratique ?",["C'est un débat politique, sur lequel DeFrance ne prend pas position. Voici les principaux arguments, tels qu'ils sont avancés.","Ceux qui jugent l'UE trop bureaucratique citent le volume des règles, la complexité des démarches pour les entreprises et la lenteur des décisions à 27.","Ceux qui défendent son fonctionnement rappellent que des règles communes remplacent 27 réglementations nationales, et que les textes passent par des représentants élus au Parlement et par les gouvernements au Conseil.","L'UE a elle-même lancé des initiatives de simplification. Pour aller plus loin, consultez des analyses de sources variées."],"Sources : Commission européenne, Parlement européen, débats publics"],
+ de:["Ist Europa zu bürokratisch?",["Das ist eine politische Debatte, zu der DeFrance keine Position bezieht. Hier die wichtigsten Argumente, wie sie vorgebracht werden.","Wer die EU für zu bürokratisch hält, verweist auf die Menge der Regeln, den Aufwand für Unternehmen und langsame Entscheidungen mit 27 Staaten.","Wer ihre Arbeitsweise verteidigt, betont, dass gemeinsame Regeln 27 nationale Vorschriften ersetzen und Gesetze von gewählten Abgeordneten im Parlament und den Regierungen im Rat beschlossen werden.","Die EU hat selbst Vereinfachungsinitiativen gestartet. Für mehr Tiefe empfehlen sich Analysen aus verschiedenen Quellen."],"Quellen: Europäische Kommission, Europäisches Parlament, öffentliche Debatte"]}
+];
+const E=[
+{c:"inst",s:"2027-01-22",e:"2027-01-22",k:"both",city:{fr:"France et Allemagne",de:"Frankreich und Deutschland"},fr:["Journée franco-allemande","Anniversaire du traité de l'Élysée : écoles, institutions et associations organisent des événements des deux côtés du Rhin."],de:["Deutsch-Französischer Tag","Jahrestag des Élysée-Vertrags: Schulen, Institutionen und Vereine laden auf beiden Seiten des Rheins zu Veranstaltungen ein."],u:"https://www.ofaj.org"},
+{c:"cult",s:"2027-02-10",e:"2027-02-21",k:"de",city:{fr:"Berlin",de:"Berlin"},fr:["Berlinale 2027","77e Festival international du film de Berlin, avec pour la première fois deux journées réservées au grand public."],de:["Berlinale 2027","77. Internationale Filmfestspiele Berlin, erstmals mit zwei Publikumstagen."],u:"https://www.berlinale.de"},
+{c:"eco",s:"2027-04-05",e:"2027-04-08",k:"de",city:{fr:"Hanovre",de:"Hannover"},fr:["Hannover Messe","Le plus grand salon industriel du monde : automatisation, énergie, numérique."],de:["Hannover Messe","Die Weltleitmesse der Industrie: Automatisierung, Energie, Digitalisierung."],u:"https://www.hannovermesse.de"},
+{c:"inst",s:"2027-05-09",e:"2027-05-09",k:"both",city:{fr:"Toute l'Europe",de:"Ganz Europa"},fr:["Journée de l'Europe","Anniversaire de la déclaration Schuman du 9 mai 1950, acte fondateur de la construction européenne."],de:["Europatag","Jahrestag der Schuman-Erklärung vom 9. Mai 1950, Gründungsakt der europäischen Einigung."],u:"https://european-union.europa.eu"},
+{c:"eco",s:"2027-06-14",e:"2027-06-20",k:"fr",city:{fr:"Paris-Le Bourget",de:"Paris-Le Bourget"},fr:["Salon du Bourget","56e Salon international de l'aéronautique et de l'espace, carrefour de l'industrie européenne du secteur."],de:["Paris Air Show","56. Internationale Luft- und Raumfahrtausstellung, Treffpunkt der europäischen Branche."],u:"https://www.siae.fr"},
+{c:"tech",s:"2027-06-16",e:"2027-06-19",k:"fr",city:{fr:"Paris",de:"Paris"},fr:["VivaTech","Le grand rendez-vous européen des start-up et de la tech, à Paris Expo Porte de Versailles."],de:["VivaTech","Europas großes Start-up- und Tech-Event in der Paris Expo Porte de Versailles."],u:"https://vivatech.com"},
+{c:"cult",s:"2027-10-06",e:"2027-10-10",k:"de",city:{fr:"Francfort",de:"Frankfurt am Main"},fr:["Foire du livre de Francfort","La plus grande foire du livre au monde, rendez-vous de l'édition internationale."],de:["Frankfurter Buchmesse","Die größte Buchmesse der Welt und Treffpunkt der internationalen Verlagsbranche."],u:"https://www.buchmesse.de"}
+];
+let ecat="all",ekey="all",ecity="all";
+const CC={eco:"#2eb872",tech:"#00b4d8",cult:"#e6007e",inst:"#0055a4"};
+function agendaHTML(){const u=UI[L],today=new Date();today.setHours(0,0,0,0);
+ const fmt=(d,o)=>d.toLocaleDateString(L==="fr"?"fr-FR":"de-DE",o);
+ const up=E.filter(x=>new Date(x.e+"T23:59:59")>=today);
+ const inK=x=>ekey==="all"||x.k===ekey||x.k==="both";
+ const cities=[...new Set(up.filter(x=>inK(x)&&x.k!=="both").map(x=>x.city[L]))].sort((a,b)=>a.localeCompare(b));
+ if(ecity!=="all"&&!cities.includes(ecity))ecity="all";
+ const list=up.filter(x=>(ecat==="all"||x.c===ecat)&&inK(x)&&(ecity==="all"||x.city[L]===ecity||x.k==="both")).sort((a,b)=>a.s<b.s?-1:1);
+ let last="",h=`<h2 class="ia-head">${u.agh}</h2><p class="ia-sub">${u.ags}</p><div class="chips" style="padding:0 0 4px;border:0;background:none">${["all","eco","tech","cult","inst"].map(c=>`<button class="chip${c===ecat?" on":""}" data-ec="${c}">${c==="all"?"":`<b style="background:${CC[c]}"></b>`}${u.cats[c]}</button>`).join("")}</div><div class="loc"><div class="seg" style="margin:0">${["all","fr","de"].map(k=>`<button data-ek="${k}" class="${k===ekey?"on":""}">${u.where[k]}</button>`).join("")}</div><select id="ecity" aria-label="${u.city}"><option value="all">${u.city}</option>${cities.map(c=>`<option value="${esc(c)}"${c===ecity?" selected":""}>${esc(c)}</option>`).join("")}</select></div>${list.length?"":`<div class="empty">${u.noev}</div>`}`;
+ for(const x of list){const s=new Date(x.s+"T00:00:00"),e=new Date(x.e+"T00:00:00"),m=fmt(s,{month:"long",year:"numeric"});
+  if(m!==last){h+=`<p class="mon">${esc(m)}</p>`;last=m}
+  const n=Math.round((s-today)/864e5),span=x.s===x.e?fmt(s,{day:"numeric",month:"long"}):`${fmt(s,{day:"numeric",month:"short"})} – ${fmt(e,{day:"numeric",month:"short"})}`;
+  h+=`<div class="ev"><div class="d"><strong>${s.getDate()}</strong><span>${esc(fmt(s,{month:"short"}).replace(".",""))}</span></div><div><span class="tag" style="background:${CC[x.c]};color:#fff">${u.cats[x.c]}</span>${n>=0&&n<=60?`<span class="cd">${u.inD(n)}</span>`:""}<h3>${esc(x[L][0])}</h3><p class="alt">${esc(x[O()][0])}</p><p class="x">${esc(x[L][1])}</p><div class="meta" style="margin-bottom:6px">${esc(span)} · ${esc(x.city[L])}</div><a href="${x.u}" target="_blank" rel="noopener">${u.off2} →</a><button class="ics" data-ics="${E.indexOf(x)}">${u.ics}</button></div></div>`}
+ return h}
+function dlICS(i){const x=E[i],d=v=>v.replace(/-/g,""),end=new Date(x.e+"T00:00:00");end.setDate(end.getDate()+1);
+ const pad=n=>String(n).padStart(2,"0"),de=`${end.getFullYear()}${pad(end.getMonth()+1)}${pad(end.getDate())}`;
+ const t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//DeFrance//Agenda//FR","BEGIN:VEVENT",`UID:${d(x.s)}-${i}@defrance`,`DTSTAMP:${d(new Date().toISOString().slice(0,10))}T000000Z`,`DTSTART;VALUE=DATE:${d(x.s)}`,`DTEND;VALUE=DATE:${de}`,`SUMMARY:${x[L][0]}`,`LOCATION:${x.city[L]}`,`DESCRIPTION:${x[L][1]} ${x.u}`,`URL:${x.u}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/calendar"}));a.download="defrance-"+d(x.s)+".ics";document.body.appendChild(a);a.click();a.remove()}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let L=store.get("df_lang","fr"),F=store.get("df_favs",[]),N=store.get("df_notif",true),cat="all",view="feed",q="",iaTab="quiz";
+let qi=0,qs=0,qa=null,chat=[];
+const shapes={Industrie:'<rect x="40" y="110" width="220" height="70" rx="4" fill="rgba(255,255,255,.18)"/><path d="M60 110V60h30v50M120 110V40h30v70" fill="rgba(255,255,255,.28)"/><circle cx="225" cy="80" r="26" fill="rgba(255,255,255,.22)"/>',Spatial:'<circle cx="210" cy="70" r="34" fill="rgba(255,255,255,.25)"/><ellipse cx="210" cy="70" rx="70" ry="14" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="3"/><circle cx="60" cy="40" r="3" fill="#fff"/><circle cx="110" cy="150" r="2" fill="#fff"/><circle cx="270" cy="160" r="2.5" fill="#fff"/>',"Défense":'<path d="M150 30l60 22v45c0 40-30 64-60 75-30-11-60-35-60-75V52z" fill="rgba(255,255,255,.22)"/>',"Énergie":'<path d="M165 20 105 110h40l-15 70 70-100h-42z" fill="rgba(255,255,255,.3)"/>',Retail:'<path d="M90 70h120l-12 100H102z" fill="rgba(255,255,255,.25)"/><path d="M120 70c0-30 60-30 60 0" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="6"/>',Tech:'<rect x="105" y="45" width="90" height="90" rx="10" fill="rgba(255,255,255,.25)"/><path d="M90 65h15M90 90h15M90 115h15M195 65h15M195 90h15M195 115h15" stroke="rgba(255,255,255,.5)" stroke-width="5"/>',Entreprises:'<rect x="70" y="60" width="70" height="120" fill="rgba(255,255,255,.22)"/><rect x="155" y="30" width="80" height="150" fill="rgba(255,255,255,.3)"/>'};
+const art=(a,k)=>{const c=R[a.r][0],g="g"+a.id+k;return `<div class="art"><svg viewBox="0 0 300 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="#0c1b38"/></linearGradient></defs><rect width="300" height="190" fill="url(#${g})"/>${shapes[a.r]||shapes.Entreprises}</svg></div>`};
+const O=()=>L==="fr"?"de":"fr";
+const rub=r=>L==="fr"?r:R[r][2];
+const tag=a=>{const [c,t]=R[a.r];return `<span class="tag" style="background:${c};color:${t}">${esc(rub(a.r))}</span>${a.k?`<span class="kind">${UI[L][a.k]}</span>`:""}`};
+const time=a=>`${UI[L].ago(a.h)} · ${Math.max(1,Math.round((a[L].w+a[L].c).split(" ").length/180))+1} ${UI[L].min}`;
+function list(){let x=A.filter(a=>(cat==="all"||a.r===cat)&&(view!=="fav"||F.includes(a.id)));if(q){const s=q.toLowerCase();x=x.filter(a=>(a.fr.t+a.fr.w+a.de.t+a.de.w+a.src).toLowerCase().includes(s))}return x}
+function chips(){const cs=["all",...new Set(A.map(a=>a.r))];$("#chips").innerHTML=cs.map(c=>`<button class="chip${c===cat?" on":""}" data-c="${esc(c)}">${c==="all"?UI[L].all:`<b style="background:${R[c][0]}"></b>${esc(rub(c))}`}</button>`).join("")}
+function quizHTML(){const u=UI[L];
+ if(qi>=Q.length)return `<div class="qcard score"><div class="qnum"><span>${u.sc}</span></div><strong>${qs}/${Q.length}</strong><p>${u.scT(qs)}</p><button class="btn" id="qr">${u.again}</button></div>`;
+ const x=Q[qi],[t,opts,ex]=x[L];
+ return `<div class="qcard"><div class="qnum"><span>${u.qn(qi+1,Q.length)}</span><span>${qs} ✓</span></div><div class="prog"><i style="width:${qi/Q.length*100}%"></i></div><p class="qtext">${esc(t)}</p>${opts.map((o,i)=>`<button class="opt${qa===null?"":i===x.a?" good":i===qa?" bad":""}" data-o="${i}" ${qa===null?"":"disabled"}>${esc(o)}</button>`).join("")}${qa===null?"":`<div class="expl"><b>${qa===x.a?u.good:u.bad}</b>${esc(ex)}</div><button class="btn" id="qn" style="margin-top:12px">${qi+1<Q.length?u.nextQ:u.see}</button>`}</div>`}
+function chatHTML(){const u=UI[L];
+ const ms=chat.map(m=>m.u!==undefined?`<div class="m u">${esc(m.u)}</div>`:m.c!==undefined?`<div class="m a">${C[m.c][L][1].map(p=>`<p>${esc(p)}</p>`).join("")}<p class="s">${esc(C[m.c][L][2])}</p></div>`:`<div class="m a"><p>${esc(u.off)}</p></div>`).join("");
+ const used=chat.filter(m=>m.c!==undefined).map(m=>m.c);
+ return `<div class="msgs" id="msgs">${ms}</div><div class="sugg">${C.map((c,i)=>used.includes(i)?"":`<button data-s="${i}">${esc(c[L][0])}</button>`).join("")}</div><form class="ask" id="ask"><input id="aq" placeholder="${u.ph}" aria-label="${u.ph}" autocomplete="off"><button type="submit">${u.send}</button></form><p class="legal">${u.legal}</p><p class="legal">${u.demoC}</p>`}
+function render(){
+ const u=UI[L];document.documentElement.lang=L;$("#q").placeholder=u.q;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=u[e.dataset.t]);
+ document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===L));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===view));
+ $("#chips").style.display=view==="feed"||view==="fav"?"flex":"none";chips();
+ const m=$("#main");
+ if(view==="set"){m.innerHTML=`<div class="pad"><div class="set"><div><span>${u.notif}<small>${u.notifT}</small></span><button class="sw${N?" on":""}" id="sw" aria-label="${u.notif}" aria-pressed="${N}"></button></div><div><span>${u.lg}<small>${u.lgT}</small></span><strong>${L.toUpperCase()}</strong></div><div><span>${u.ab}<small>${u.abT}</small></span></div></div><p class="demo">${u.demo}</p></div>`;return}
+ if(view==="ag"){m.innerHTML=`<div class="pad">${agendaHTML()}</div>`;return}
+ if(view==="ia"){m.innerHTML=`<div class="pad"><div class="seg"><button data-ia="quiz" class="${iaTab==="quiz"?"on":""}">${u.quiz}</button><button data-ia="chat" class="${iaTab==="chat"?"on":""}">${u.chat}</button></div>${iaTab==="quiz"?`<h2 class="ia-head">${u.qh}</h2><p class="ia-sub">${u.qs}</p>${quizHTML()}`:`<h2 class="ia-head">${u.ch}</h2><p class="ia-sub">${u.cs}</p>${chatHTML()}`}</div>`;
+  const ms=$("#msgs");if(ms)m.scrollTop=m.scrollHeight;return}
+ const x=list();
+ if(!x.length){m.innerHTML=`<div class="empty"><strong>${view==="fav"?u.favE:u.none}</strong>${view==="fav"?u.favT:u.noneT}</div>`;return}
+ const [h,...rest]=view==="feed"&&!q?x:[null,...x];
+ m.innerHTML=(h?`<button class="hero" data-id="${h.id}">${art(h,"h")}<div class="ov">${tag(h)}<h2>${esc(h[L].t)}</h2><p class="alt">${esc(h[O()].t)}</p><div class="meta">${esc(h.src)} · ${time(h)}</div></div></button>`:"")+`<div class="pad"><p class="demo">${u.demo}</p>${h?`<div class="meta" style="font-weight:700;margin-bottom:2px">${u.latest}</div>`:""}${rest.map(a=>`<button class="item" data-id="${a.id}"><div>${tag(a)}<h3>${esc(a[L].t)}</h3><p class="alt">${esc(a[O()].t)}</p><div class="meta">${esc(a.src)} · ${time(a)}</div></div>${art(a,"c")}</button>`).join("")}</div>`;
+}
+function open(id){const a=A.find(x=>x.id===id),t=a[L],u=UI[L],fav=F.includes(id),s=$("#sheet");
+ s.innerHTML=`<div class="art">${art(a,"s").slice(17,-6)}<div class="bar"><button id="cl" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><button id="fv" aria-label="${u.fav}" aria-pressed="${fav}"><svg width="20" height="20" viewBox="0 0 24 24" fill="${fav?"#ffce00":"none"}" stroke="${fav?"#ffce00":"#fff"}" stroke-width="2.2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button></div></div><div class="body">${tag(a)}<h2>${esc(t.t)}</h2><p class="alt">${esc(a[O()].t)}</p><div class="figure"><strong style="color:${a.r==="Entreprises"?"#c99a00":R[a.r][0]}">${esc(a.fig)}</strong><span>${esc(a.figT[L])}</span></div><div class="blk"><b>${u.what}</b><p>${esc(t.w)}</p></div><div class="blk"><b>${u.ctx}</b><p>${esc(t.c)}</p></div>${t.n?`<div class="blk"><b>${u.next}</b><p>${esc(t.n)}</p></div>`:""}<div class="src">${u.src} : ${esc(a.src)} · ${time(a)}</div><button class="btn" id="sh" style="margin-top:16px">${u.share}</button><p class="demo" style="margin-top:14px">${u.demo}</p></div>`;
+ s.classList.add("open");s.setAttribute("aria-hidden","false");s.dataset.id=id;$("#cl").focus()}
+function close(){const s=$("#sheet");s.classList.remove("open");s.setAttribute("aria-hidden","true")}
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1600)}
+$("#app").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.l){L=b.dataset.l;ecity="all";store.set("df_lang",L);render();if($("#sheet").classList.contains("open"))open($("#sheet").dataset.id);return}
+ if(b.dataset.c){cat=b.dataset.c;render();return}
+ if(b.dataset.v){view=b.dataset.v;close();render();$("#main").scrollTop=0;return}
+ if(b.dataset.ics!==undefined){try{dlICS(+b.dataset.ics)}catch(err){}return}
+ if(b.dataset.ek){ekey=b.dataset.ek;ecity="all";render();return}
+ if(b.dataset.ec){ecat=b.dataset.ec;render();return}
+ if(b.dataset.ia){iaTab=b.dataset.ia;render();return}
+ if(b.dataset.o!==undefined){if(qa===null){qa=+b.dataset.o;if(qa===Q[qi].a)qs++;render()}return}
+ if(b.id==="qn"){qi++;qa=null;render();return}
+ if(b.id==="qr"){qi=0;qs=0;qa=null;render();return}
+ if(b.dataset.s!==undefined){const i=+b.dataset.s;chat.push({u:C[i][L][0]},{c:i});render();return}
+ if(b.dataset.id){open(b.dataset.id);return}
+ if(b.id==="cl"){close();return}
+ if(b.id==="fv"){const id=$("#sheet").dataset.id,i=F.indexOf(id);i<0?F.push(id):F.splice(i,1);store.set("df_favs",F);toast(i<0?UI[L].save:UI[L].unsave);open(id);render();return}
+ if(b.id==="sh"){const id=$("#sheet").dataset.id,a=A.find(x=>x.id===id),url=location.origin+location.pathname+"#"+id;if(navigator.share){navigator.share({title:a[L].t,url}).catch(()=>{})}else{try{navigator.clipboard.writeText(url).then(()=>toast(UI[L].copy),()=>toast(url))}catch(err){toast(url)}}return}
+ if(b.id==="sw"){N=!N;store.set("df_notif",N);render();return}
+ if(b.id==="sBtn"){const s=$("#sBox");s.classList.toggle("open");if(s.classList.contains("open"))$("#q").focus();else{q="";$("#q").value="";render()}}
+});
+$("#app").addEventListener("submit",e=>{e.preventDefault();const v=$("#aq").value.trim();if(!v)return;chat.push({u:v},{x:1});render()});
+$("#app").addEventListener("change",e=>{if(e.target.id==="ecity"){ecity=e.target.value;render()}});
+$("#q").addEventListener("input",e=>{q=e.target.value.trim();render()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+render();
+if(location.hash&&A.some(a=>"#"+a.id===location.hash))open(location.hash.slice(1));
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+}
+</script>
+</body>
+</html>
