@@ -372,7 +372,7 @@ function drawMarkers(){if(!mp)return;const W=window.L;mlayer.clearLayers();
 function initMap(){const box=$("#mapbox");if(!box)return;
  const go=()=>{const W=window.L;if(mp){mp.remove();mp=null}
   mp=W.map(box,{zoomControl:true,attributionControl:true,minZoom:5,maxZoom:15,maxBounds:[[46.5,4.5],[56,16.5]]}).setView([51.15,10.4],5);
-  W.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{subdomains:"abcd",attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'}).addTo(mp);
+  W.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(mp);
   mlayer=W.layerGroup().addTo(mp);drawMarkers();setTimeout(()=>mp&&mp.invalidateSize(),60)};
  if(window.L&&window.L.map){go();return}
  if(!document.getElementById("lfcss")){const c=document.createElement("link");c.id="lfcss";c.rel="stylesheet";c.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(c)}
