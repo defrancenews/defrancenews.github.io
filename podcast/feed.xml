@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>DeFrance – Le podcast franco-allemand autour de l'Europe</title>
+<link>https://defrancenews.github.io/</link>
+<atom:link href="https://defrancenews.github.io/podcast/feed.xml" rel="self" type="application/rss+xml"/>
+<language>fr</language>
+<copyright>© 2026 DeFrance</copyright>
+<description>Le podcast franco-allemand autour de l'Europe. Toutes les deux semaines, Lisa (Montpellier) et Maxi (Cologne) décryptent l'actualité franco-allemande et européenne, en français et en allemand, niveau B1 ou B2. Der deutsch-französische Podcast rund um Europa: alle zwei Wochen auf Französisch und Deutsch. Les voix de l'émission sont générées par IA. Die Stimmen sind KI-generiert.</description>
+<itunes:summary>Le podcast franco-allemand autour de l'Europe, en français et en allemand. Der deutsch-französische Podcast rund um Europa.</itunes:summary>
+<itunes:author>DeFrance</itunes:author>
+<itunes:owner><itunes:name>Quentin Dominican</itunes:name><itunes:email>quentin.dominican@outlook.com</itunes:email></itunes:owner>
+<itunes:image href="https://defrancenews.github.io/podcast/cover.jpg"/>
+<image><url>https://defrancenews.github.io/podcast/cover.jpg</url><title>DeFrance – Le podcast franco-allemand autour de l'Europe</title><link>https://defrancenews.github.io/</link></image>
+<itunes:category text="Education"><itunes:category text="Language Learning"/></itunes:category>
+<itunes:category text="News"><itunes:category text="Politics"/></itunes:category>
+<itunes:explicit>false</itunes:explicit>
+<itunes:type>episodic</itunes:type>
+<!--EPISODES-->
+<item>
+<title>Épisode 1 · Qui défendra l'Europe demain ? | Wer verteidigt Europa morgen? (B1)</title>
+<description>Niveau B1. La France, l'Allemagne et les États-Unis face à la défense de l'Europe : budgets, service militaire, dissuasion nucléaire, projets communs et désaccords. Plus l'actu franco-allemande des deux dernières semaines, le rendez-vous de la semaine (Conseil européen des 17 et 18 décembre) et les mots de l'épisode. — Sprachniveau B1. Frankreich, Deutschland und die USA und die Verteidigung Europas: Budgets, Wehrdienst, nukleare Abschreckung, gemeinsame Projekte und Streitpunkte. Dazu die deutsch-französischen News der letzten zwei Wochen, der Termin der Woche und die Wörter der Folge. Les voix sont générées par IA. Die Stimmen sind KI-generiert.</description>
+<pubDate>Thu, 10 Dec 2026 22:00:00 +0000</pubDate>
+<enclosure url="https://defrancenews.github.io/podcast/ep01.mp3" length="16677120" type="audio/mpeg"/>
+<guid isPermaLink="false">defrance-podcast-s01e01</guid>
+<itunes:duration>2085</itunes:duration>
+<itunes:image href="https://defrancenews.github.io/podcast/ep01.jpg"/>
+<itunes:season>1</itunes:season>
+<itunes:episode>1</itunes:episode>
+<itunes:episodeType>full</itunes:episodeType>
+<itunes:explicit>false</itunes:explicit>
+</item>
+</channel>
+</rss>
