@@ -1,0 +1,23 @@
+```json
+{
+  "titre_fr": "La France accélère sur un missile balistique de 2.500 km",
+  "titre_de": "Frankreich treibt ballistische Rakete mit 2.500 km Reichweite voran",
+  "image": "https://images.unsplash.com/photo-1457364887197-9150188c107b?ixid=M3wxMTM5ODMzfDB8MXxzZWFyY2h8MXx8bWlzc2lsZSUyMGxhdW5jaHxlbnwxfDB8fHwxNzk3MjQ2MDc0fDA&ixlib=rb-4.1.0&w=1600&fit=max&q=80|SpaceX / Unsplash",
+  "slides_fr": [
+    "🇫🇷🇩🇪 La France accélère sur un missile balistique de 2.500 km",
+    "📌 Selon Les Echos, la France accélère sur un missile balistique capable de frapper à 2.500 km.",
+    "⚠️ Le Royaume-Uni et l'Allemagne critiquent cette orientation.",
+    "🔁 Vu d'Allemagne : pour WELT, Paris devient un facteur de blocage dans les nouveaux plans d'armement allemands sur les missiles. Les Echos retiennent la portée et les critiques britanniques et allemandes.",
+    "🔎 Contexte : la France dispose d'une dissuasion nucléaire fondée sur des missiles embarqués sur sous-marins et sur avions. L'Allemagne ne possède pas d'arme nucléaire et développe ses capacités dans un cadre conventionnel et allié."
+  ],
+  "slides_de": [
+    "🇫🇷🇩🇪 Frankreich treibt ballistische Rakete mit 2.500 km Reichweite voran",
+    "📌 Laut Les Echos beschleunigt Frankreich die Entwicklung einer ballistischen Rakete mit 2.500 Kilometern Reichweite.",
+    "⚠️ Großbritannien und Deutschland üben daran Kritik.",
+    "🔁 Aus deutscher Sicht: WELT beschreibt Frankreich als Störfaktor für Deutschlands neue Rüstungspläne bei Raketen. Les Echos stellen die Reichweite und die britische und deutsche Kritik heraus.",
+    "🔎 Hintergrund: Frankreich verfügt über eine nukleare Abschreckung mit Raketen auf U-Booten und Flugzeugen. Deutschland besitzt keine eigenen Atomwaffen und baut seine Fähigkeiten im konventionellen Rahmen und im Bündnis aus."
+  ],
+  "legende_fr": "🇫🇷🇩🇪 Selon Les Echos, la France accélère sur un missile balistique capable de frapper à 2.500 km. Le Royaume-Uni et l'Allemagne critiquent cette orientation. Pour WELT, Paris devient un facteur de blocage dans les nouveaux plans d'armement allemands sur les missiles. 📰 Source : WELT / Les Echos #FranceAllemagne #DeutschFranzösisch #Défense #Rüstung",
+  "legende_de": "🇫🇷🇩🇪 Laut Les Echos beschleunigt Frankreich die Entwicklung einer ballistischen Rakete mit 2.500 Kilometern Reichweite. Großbritannien und Deutschland üben daran Kritik. WELT beschreibt Frankreich als Störfaktor für Deutschlands neue Rüstungspläne bei Raketen. 📰 Quelle: WELT / Les Echos #FranceAllemagne #DeutschFranzösisch #Défense #Rüstung"
+}
+```
