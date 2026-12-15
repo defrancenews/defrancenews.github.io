@@ -1,0 +1,40 @@
+name: Carrousel
+on:
+  repository_dispatch:
+    types: [carrousel]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: rendu
+  cancel-in-progress: false
+jobs:
+  rendu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow
+      - name: Préparer
+        env:
+          CFG_JSON: ${{ toJSON(github.event.client_payload.cfg) }}
+        run: |
+          mkdir -p in
+          python3 - <<'PY'
+          import json, os, urllib.request
+          cfg = json.loads(os.environ["CFG_JSON"])
+          json.dump(cfg, open("in/carousel.json", "w"), ensure_ascii=False)
+          req = urllib.request.Request(cfg["photo_url"], headers={"User-Agent": "Mozilla/5.0"})
+          open("in/photo.jpg", "wb").write(urllib.request.urlopen(req, timeout=60).read())
+          open(os.environ["GITHUB_ENV"], "a").write("DOSSIER=carrousel/" + cfg["id"] + "\n")
+          PY
+      - name: Dessiner
+        run: RIN=in OUT="$DOSSIER" python3 tools/carrousel/c2.py
+      - name: Publier les images
+        run: |
+          ls -d carrousel/*/ 2>/dev/null | sort | head -n -7 | xargs -r git rm -rq
+          git config user.name "defrancenews"
+          git config user.email "defrancenews@users.noreply.github.com"
+          git add carrousel
+          git commit -m "Carrousel $DOSSIER" || true
+          for k in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
