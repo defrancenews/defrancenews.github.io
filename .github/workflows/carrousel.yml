@@ -17,13 +17,16 @@ jobs:
       - run: pip install --quiet pillow
       - name: Préparer
         env:
+          AI_B64: ${{ github.event.client_payload.ai }}
+          LANG_MAIN: ${{ github.event.client_payload.lang }}
+          CID: ${{ github.event.client_payload.id }}
           CFG_JSON: ${{ toJSON(github.event.client_payload.cfg) }}
         run: |
           mkdir -p in
+          if [ -n "$AI_B64" ]; then python3 tools/carrousel/build.py; else python3 -c "import json,os;json.dump(json.loads(os.environ['CFG_JSON']),open('in/carousel.json','w'),ensure_ascii=False)"; fi
           python3 - <<'PY'
           import json, os, urllib.request
-          cfg = json.loads(os.environ["CFG_JSON"])
-          json.dump(cfg, open("in/carousel.json", "w"), ensure_ascii=False)
+          cfg = json.load(open("in/carousel.json"))
           req = urllib.request.Request(cfg["photo_url"], headers={"User-Agent": "Mozilla/5.0"})
           open("in/photo.jpg", "wb").write(urllib.request.urlopen(req, timeout=60).read())
           open(os.environ["GITHUB_ENV"], "a").write("DOSSIER=carrousel/" + cfg["id"] + "\n")
