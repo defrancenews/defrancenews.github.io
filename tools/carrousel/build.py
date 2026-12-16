@@ -13,9 +13,12 @@ if os.environ.get("IMG_URL", "").strip():
     photo_url = os.environ["IMG_URL"].strip()
 t1, t2 = pair("titre"); q1, q2 = pair("quoi"); c1, c2 = pair("chiffre"); e1, e2 = pair("enjeu"); s1, s2 = pair("suite")
 tags = ["Informer, inspirer, rapprocher.", "Informieren, inspirieren, verbinden."]
+RUB_DE = {"Défense": "Verteidigung", "Politique": "Politik", "Économie": "Wirtschaft", "Énergie": "Energie",
+          "Spatial": "Raumfahrt", "Géopolitique": "Geopolitik", "Entreprises": "Unternehmen", "Retail": "Handel",
+          "Tech": "Tech", "Industrie": "Industrie"}
 cfg = {
   "id": os.environ["CID"], "photo": "photo.jpg", "photo_url": photo_url.strip(),
-  "rubric": g("rubrique") or "Actu",
+  "rubric": (RUB_DE.get(g("rubrique"), g("rubrique")) if de else g("rubrique")) or "Actu",
   "credit": ("Foto: " if de else "Photo : ") + (credit_full or (author + " / Unsplash")),
   "sources": ("Quellen / Sources : " if de else "Sources / Quellen : ") + g("sources"),
   "slides": [
