@@ -16,6 +16,9 @@ tags = ["Informer, inspirer, rapprocher.", "Informieren, inspirieren, verbinden.
 RUB_DE = {"Défense": "Verteidigung", "Politique": "Politik", "Économie": "Wirtschaft", "Énergie": "Energie",
           "Spatial": "Raumfahrt", "Géopolitique": "Geopolitik", "Entreprises": "Unternehmen", "Retail": "Handel",
           "Tech": "Tech", "Industrie": "Industrie"}
+media = g("media")
+if not media or "defrance" in media.lower():  # le média source, jamais DeFrance lui-même
+    media = g("sources").split(",")[0].split("/")[0].strip()
 cfg = {
   "id": os.environ["CID"], "photo": "photo.jpg", "photo_url": photo_url.strip(),
   "rubric": (RUB_DE.get(g("rubrique"), g("rubrique")) if de else g("rubrique")) or "Actu",
@@ -26,7 +29,7 @@ cfg = {
     {"type": "split", "kicker": "Worum es geht · Ce qui se passe" if de else "Ce qui se passe · Worum es geht", "fr": q1, "de": q2},
     {"type": "number", "big": g("chiffre"), "fr": c1, "de": c2},
     {"type": "quote", "kicker": "Was auf dem Spiel steht · L’enjeu" if de else "L’enjeu · Was auf dem Spiel steht", "fr": e1, "de": e2,
-     "by": ("Laut " if de else "D’après ") + g("media")},
+     "by": ("Laut " if de else "D’après ") + media},
     {"type": "end", "kicker": (("MERKEN   ·   À RETENIR" if de else "À RETENIR   ·   MERKEN") if g("fin") == "retenir"
                                else ("AUSBLICK   ·   À SUIVRE" if de else "À SUIVRE   ·   AUSBLICK")), "big": g("date_suite"), "fr": s1, "de": s2,
      "tags": tags[::-1] if de else tags},
