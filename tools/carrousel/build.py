@@ -24,7 +24,8 @@ cfg = {
     {"type": "number", "big": g("chiffre"), "fr": c1, "de": c2},
     {"type": "quote", "kicker": "Was auf dem Spiel steht · L’enjeu" if de else "L’enjeu · Was auf dem Spiel steht", "fr": e1, "de": e2,
      "by": ("Laut " if de else "D’après ") + g("media")},
-    {"type": "end", "kicker": "AUSBLICK   ·   À SUIVRE" if de else "À SUIVRE   ·   AUSBLICK", "big": g("date_suite"), "fr": s1, "de": s2,
+    {"type": "end", "kicker": (("MERKEN   ·   À RETENIR" if de else "À RETENIR   ·   MERKEN") if g("fin") == "retenir"
+                               else ("AUSBLICK   ·   À SUIVRE" if de else "À SUIVRE   ·   AUSBLICK")), "big": g("date_suite"), "fr": s1, "de": s2,
      "tags": tags[::-1] if de else tags},
   ]}
 json.dump(cfg, open("in/carousel.json", "w"), ensure_ascii=False)
