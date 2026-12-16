@@ -22,6 +22,7 @@ jobs:
           CID: ${{ github.event.client_payload.id }}
           IMG_URL: ${{ github.event.client_payload.img }}
           IMG_CREDIT: ${{ github.event.client_payload.credit }}
+          THEME: ${{ github.event.client_payload.theme }}
           CFG_JSON: ${{ toJSON(github.event.client_payload.cfg) }}
         run: |
           mkdir -p in

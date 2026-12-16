@@ -2,6 +2,7 @@
 import base64, json, os, sys
 ai = json.loads(base64.b64decode(os.environ["AI_B64"]).decode("utf-8"))
 lang = os.environ.get("LANG_MAIN", "fr")
+theme = os.environ.get("THEME", "").strip()
 de = lang == "de"
 def g(k): return (ai.get(k) or "").strip()
 def pair(k):  # (principal, secondaire)
@@ -19,16 +20,24 @@ RUB_DE = {"Défense": "Verteidigung", "Politique": "Politik", "Économie": "Wirt
 media = g("media")
 if not media or "defrance" in media.lower():  # le média source, jamais DeFrance lui-même
     media = g("sources").split(",")[0].split("/")[0].strip()
+KICK = {
+  "ville":   (("Die Geschichte · L’histoire", "L’histoire · Die Geschichte"), ("Warum es zählt · Pourquoi ça compte", "Pourquoi ça compte · Warum es zählt")),
+  "culture": (("Zu entdecken · À découvrir", "À découvrir · Zu entdecken"), ("Warum es zählt · Pourquoi ça compte", "Pourquoi ça compte · Warum es zählt")),
+}
+_kq, _ke = KICK.get(theme, (("Worum es geht · Ce qui se passe", "Ce qui se passe · Worum es geht"), ("Was auf dem Spiel steht · L’enjeu", "L’enjeu · Was auf dem Spiel steht")))
+KQ = _kq[0] if de else _kq[1]; KE = _ke[0] if de else _ke[1]
+RUBRIC = {"ville": ("Städte", "Villes"), "culture": ("Kultur", "Culture")}.get(theme)
+RUBRIC = (RUBRIC[0] if de else RUBRIC[1]) if RUBRIC else ((RUB_DE.get(g("rubrique"), g("rubrique")) if de else g("rubrique")) or "Actu")
 cfg = {
   "id": os.environ["CID"], "photo": "photo.jpg", "photo_url": photo_url.strip(),
-  "rubric": (RUB_DE.get(g("rubrique"), g("rubrique")) if de else g("rubrique")) or "Actu",
+  "rubric": RUBRIC, "theme": theme,
   "credit": ("Foto: " if de else "Photo : ") + (credit_full or (author + " / Unsplash")),
   "sources": ("Quellen / Sources : " if de else "Sources / Quellen : ") + g("sources"),
   "slides": [
     {"type": "cover", "title": t1, "sub_de": t2},
-    {"type": "split", "kicker": "Worum es geht · Ce qui se passe" if de else "Ce qui se passe · Worum es geht", "fr": q1, "de": q2},
+    {"type": "split", "kicker": KQ, "fr": q1, "de": q2},
     {"type": "number", "big": g("chiffre"), "fr": c1, "de": c2},
-    {"type": "quote", "kicker": "Was auf dem Spiel steht · L’enjeu" if de else "L’enjeu · Was auf dem Spiel steht", "fr": e1, "de": e2,
+    {"type": "quote", "kicker": KE, "fr": e1, "de": e2,
      "by": ("Laut " if de else "D’après ") + media},
     {"type": "end", "kicker": (("MERKEN   ·   À RETENIR" if de else "À RETENIR   ·   MERKEN") if g("fin") == "retenir"
                                else ("AUSBLICK   ·   À SUIVRE" if de else "À SUIVRE   ·   AUSBLICK")), "big": g("date_suite"), "fr": s1, "de": s2,
