@@ -8,12 +8,15 @@ def pair(k):  # (principal, secondaire)
     return (g(k + "_de"), g(k + "_fr")) if de else (g(k + "_fr"), g(k + "_de"))
 photo_url, _, author = g("image").partition("|")
 author = author.replace(" / Unsplash", "").strip()
+credit_full = os.environ.get("IMG_CREDIT", "").strip()  # ex. "Nom / Unsplash" ou "Nom / Wikimedia Commons (CC BY-SA)"
+if os.environ.get("IMG_URL", "").strip():
+    photo_url = os.environ["IMG_URL"].strip()
 t1, t2 = pair("titre"); q1, q2 = pair("quoi"); c1, c2 = pair("chiffre"); e1, e2 = pair("enjeu"); s1, s2 = pair("suite")
 tags = ["Informer, inspirer, rapprocher.", "Informieren, inspirieren, verbinden."]
 cfg = {
   "id": os.environ["CID"], "photo": "photo.jpg", "photo_url": photo_url.strip(),
   "rubric": g("rubrique") or "Actu",
-  "credit": ("Foto: " if de else "Photo : ") + author + " / Unsplash",
+  "credit": ("Foto: " if de else "Photo : ") + (credit_full or (author + " / Unsplash")),
   "sources": ("Quellen / Sources : " if de else "Sources / Quellen : ") + g("sources"),
   "slides": [
     {"type": "cover", "title": t1, "sub_de": t2},

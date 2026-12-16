@@ -20,6 +20,8 @@ jobs:
           AI_B64: ${{ github.event.client_payload.ai }}
           LANG_MAIN: ${{ github.event.client_payload.lang }}
           CID: ${{ github.event.client_payload.id }}
+          IMG_URL: ${{ github.event.client_payload.img }}
+          IMG_CREDIT: ${{ github.event.client_payload.credit }}
           CFG_JSON: ${{ toJSON(github.event.client_payload.cfg) }}
         run: |
           mkdir -p in
