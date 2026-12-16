@@ -10,7 +10,7 @@ MUTE = (110, 118, 135)
 # Palettes par format : news (par défaut), ville (jumelages), culture
 THEMES = {
     "ville":   {"NAVY": (74, 58, 34),  "CREAM": (247, 239, 224), "ORANGE": (190, 140, 52), "SAGE": (217, 83, 46)},
-    "culture": {"NAVY": (66, 82, 62),  "CREAM": (244, 239, 230), "ORANGE": (214, 108, 72), "SAGE": (201, 162, 75)},
+    "culture": {"NAVY": (74, 58, 34),  "CREAM": (247, 239, 224), "ORANGE": (190, 140, 52), "SAGE": (217, 83, 46)},
 }
 _t = THEMES.get(CFG.get("theme", ""), {})
 NAVY = _t.get("NAVY", NAVY); CREAM = _t.get("CREAM", CREAM); ORANGE = _t.get("ORANGE", ORANGE); SAGE = _t.get("SAGE", SAGE)
